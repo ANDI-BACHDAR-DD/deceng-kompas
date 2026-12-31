@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/* Every colour of the app goes through these names, so night vision is one attribute and reaches the map as well. */
+:root {
+  --canvas: #000000;
+  --panel: #0b0e14;
+  --raised: #151a23;
+  --well: #05070b;
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.2);
+  --ink: #f3f6fa;
+  --muted: #a3adbd;
+  --faint: #7f8a9b;
+  --orange: #ff5500;
+  --orange-ink: #ff7a38;
+  --cyan: #00f0ff;
+  --emerald: #10b981;
+  --on-accent: #000000;
+  /* The light on the relief of the map: red, green, blue. */
+  --relief: 118 142 176;
+  color-scheme: dark;
+}
+[data-vision="night"] {
+  --panel: #0c0101;
+  --raised: #1d0404;
+  --well: #060000;
+  --line: rgb(255 42 42 / 0.24);
+  --line-strong: rgb(255 42 42 / 0.45);
+  --ink: #ff2a2a;
+  --muted: #ee2626;
+  --faint: #e02424;
+  --orange: #ff2a2a;
+  --orange-ink: #ff2a2a;
+  --cyan: #ff2a2a;
+  --emerald: #ff2a2a;
+  --relief: 190 20 20;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-well: var(--well);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-orange: var(--orange);
+  --color-orange-ink: var(--orange-ink);
+  --color-cyan: var(--cyan);
+  --color-emerald: var(--emerald);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+@layer base {
+  * { -webkit-tap-highlight-color: transparent; }
+  html { background: var(--canvas); -webkit-text-size-adjust: 100%; }
+  body { min-height: 100dvh; background: var(--canvas); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overscroll-behavior-y: none; }
+  button, a, summary { touch-action: manipulation; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  h1, h2, h3 { letter-spacing: -0.03em; }
+  ::selection { background: var(--cyan); color: #000; }
+}
+
+@utility readout {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
