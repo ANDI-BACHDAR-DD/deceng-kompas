@@ -5,6 +5,7 @@ import { MapView } from "@/components/map/map-view";
 import { GpxDrop } from "@/components/packs/gpx-drop";
 import { TileSaver } from "@/components/packs/tile-saver";
 import { Segmented } from "@/components/ui/segmented";
+import { useCanDraw } from "@/hooks/use-can-draw";
 import { useNavigation } from "@/hooks/use-navigation";
 import { useField } from "@/stores/field";
 import { usePacks } from "@/stores/packs";
@@ -24,10 +25,11 @@ export function Cockpit() {
   const simulated = useField((state) => state.source === "simulator");
   const back = useSteps((state) => state.way !== null);
   const { span, setSpan } = useView();
+  const drawable = useCanDraw();
   const spans: { value: Span; label: string; name?: string }[] = [
     { value: "trail", label: "Trail", name: "Whole trail" },
     { value: "area", label: trail.hazard ? "7 km" : "Area", name: trail.hazard ? "Hazard distances" : "Whole area" },
-    ...(fix ? [{ value: "me" as const, label: "Me", name: "Follow my position" }] : []),
+    ...(fix && drawable ? [{ value: "me" as const, label: "Me", name: "Follow my position" }] : []),
   ];
   return (
     <main id="content" className="flex min-h-[calc(100dvh-56px-env(safe-area-inset-top))] flex-col pb-[calc(68px+env(safe-area-inset-bottom))] lg:grid lg:h-[calc(100dvh-64px)] lg:min-h-0 lg:grid-cols-[1fr_420px] lg:pb-0">
