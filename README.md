@@ -1,6 +1,6 @@
 # Deceng Kompas
 
-Offline maps, trails and rescue instruments for Merapi, Merbabu and Rinjani: **[deceng-kompas.vercel.app](https://deceng-kompas.vercel.app)**. Everything is stored on the phone before you leave, and works in flight mode. Sister app of [Deceng PDF](https://deceng-pdf.vercel.app), [Deceng Media](https://deceng-media.vercel.app) and [Deceng Link & QR](https://deceng-link-qr.vercel.app).
+Offline maps, trails, hazard zones and rescue instruments for Merapi, Merbabu and Rinjani: **[deceng-kompas.vercel.app](https://deceng-kompas.vercel.app)**. Everything is stored on the phone before you leave, and works in flight mode. Sister app of [Deceng PDF](https://deceng-pdf.vercel.app), [Deceng Media](https://deceng-media.vercel.app) and [Deceng Link & QR](https://deceng-link-qr.vercel.app).
 
 > **All routes on Merapi are closed**, since 22 May 2018. The volcano is at Level III (Siaga). Its pack is for practice with the simulator and for the hazard distances. Checked on 31 December 2026.
 
@@ -11,7 +11,7 @@ Offline maps, trails and rescue instruments for Merapi, Merbabu and Rinjani: **[
 | 1 | Instrument design, night vision, offline storage, three mountain packs, trail simulator | Ready |
 | 2 | MapLibre map with slopes, detailed map for offline use, GPX files, elevation scrubber, breadcrumbs and backtrack | Ready |
 | 3 | Magnetic compass, DMS, UTM and Plus Codes, 3,150 Hz whistle, light beacon, SMS | Ready |
-| 4 | Hazard zones and shelters, first aid, medical card | Next |
+| 4 | Official hazard zones and shelters of Merapi, first aid, emergency bag, medical card with QR | Ready |
 
 ## How it stays useful without a signal
 
@@ -79,6 +79,25 @@ flowchart LR
 
 The converter also reads `LS`, `LU`, `BT` and `BB`, decimal commas, and `49S` in the sense of "zone 49, south".
 
+## Hazard zones and shelters
+
+```mermaid
+flowchart LR
+  POS[Position] --> ZONE{KRB III, II, I<br/>or outside} --> SAY[What can hit this place]
+  POS --> CAND[41 shelters outside<br/>every zone] --> DIR{Line comes closer<br/>to the crater?}
+  DIR -- yes --> NONE[Left out, however near]
+  DIR -- no --> SORT[Nearest first, a line through<br/>a worse zone counts 5 km more] --> ARROW[Arrow, distance,<br/>compass target]
+```
+
+- **Never towards the crater.** From Selo, in the north, every shelter on the list lies behind the volcano. The app then shows no arrow and says why. A test walks around the mountain in steps of 15° at six distances and checks every line.
+- **The edge counts as inside.** The outlines are simplified to 55 m, so anything closer than 100 m to a zone belongs to it.
+- **Two offices, one answer.** The zones come from the geological agency, the zone of each shelter from BPBD Sleman. A test compares them: they agree for all 52 shelters.
+- **What is missing is said.** The list covers only Sleman. For Magelang, Boyolali and Klaten no public list with positions was found.
+
+## Medical card
+
+What somebody writes on the card stays in IndexedDB. The QR code is drawn on the phone and holds plain text, so any camera reads it without a connection, and so can anybody who sees it. The card can be saved as a picture for the lock screen, because nobody can open an app on a locked phone.
+
 ## The numbers
 
 | | |
@@ -98,9 +117,12 @@ The converter also reads `LS`, `LU`, `BT` and `BB`, decimal commas, and `49S` in
 - **GPX files** are read on the phone and sent nowhere. Inside a pack their heights are replaced by those of the relief.
 - **Magnetic model:** [World Magnetic Model 2025](https://doi.org/10.25921/aqfd-sd83) of NOAA NCEI and the British Geological Survey, valid until the end of 2029. The tests hold all twelve test values that NOAA publishes, and 56 positions converted with PROJ and with the Plus Code library of Google.
 - **Access and hazard distances:** the national parks and BPPTKG, through the news reports linked in the app, each with the day it was read. A phone without a signal can't know what changed since, so the app shows the age of every note.
-- The circles around Merapi are the distances that BPPTKG names. They are **not** the official hazard zones (KRB), which follow the valleys.
+- **Hazard zones (KRB):** hazard map of 2010 by the geological agency (PVMBG, Ministry of Energy), read from the [national map service](https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SUMBER_DAYA_ALAM_DAN_LINGKUNGAN/MapServer/11) of BIG. The dotted circles are something else: the distances that BPPTKG names at the present level.
+- **Shelters:** BPBD Sleman, 2020, from the [geoportal of Sleman](https://geoportal.slemankab.go.id), converted from UTM 49S.
+- **First aid:** Resuscitation Council UK 2025, WHO, Wilderness Medical Society, NHS, St John Ambulance, MedlinePlus, CDC and BNPB. Each topic links to its source. It is a reminder and no medical advice, and no doctor has reviewed it.
+- **Emergency bag:** the pocket guide of [BNPB](https://luk.tsipil.ugm.ac.id/artikel/2017BNPB-BukuSakuTanggapTangkasTangguhBencana.pdf). Water after the Sphere standards.
 
-`npm run packs` builds the packs from [`scripts/source`](scripts/source).
+`npm run packs` builds the packs and `npm run hazards` the zones and shelters, both from [`scripts/source`](scripts/source).
 
 ## Run it
 
@@ -110,7 +132,14 @@ npm run dev
 npm run typecheck && npm run lint && npm test && npm run build
 ```
 
-No environment variables are needed. The build copies the worker of MapLibre to `public/maplibre`, so that it comes from this site and works offline. The service worker runs only in a production build: `npm run build && npm start`.
+No environment variables are needed:
+
+| Variable | Needed | State |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | No | Reserved for an optional sync, which is not built. The app does not read it |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No | The same |
+
+The build copies the worker of MapLibre to `public/maplibre`, so that it comes from this site and works offline. The service worker runs only in a production build: `npm run build && npm start`.
 
 **On a phone:** open the site, wait for "Offline ready", then install it. Android: "Install app" on the packs page. iPhone: Share, then Add to Home Screen. Try it in flight mode before you count on it.
 
