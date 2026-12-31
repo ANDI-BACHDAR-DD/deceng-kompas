@@ -16,8 +16,8 @@ export function Readout({ label, value, unit, className }: { label: string; valu
 
 /** Height first and largest: it is the number that people on a mountain ask for. */
 export function Readouts({ navigation }: { navigation: Navigation }) {
-  const { pack, fix, ground, where, left, next } = navigation;
-  const shown = ground ?? (fix ? null : pack.track.points[0]!.ele);
+  const { trail, fix, ground, where, left, next } = navigation;
+  const shown = ground ?? (fix || !trail.heights ? null : trail.track.points[0]!.ele);
   const togo = length(left.distance);
   const following = length(next.distance);
   const near = where === "on" || where === "off";
@@ -25,7 +25,7 @@ export function Readouts({ navigation }: { navigation: Navigation }) {
     <div>
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-[12px] font-semibold text-muted">{fix ? "Height" : `Height at ${pack.checkpoints[0]!.name}`}</p>
+          <p className="text-[12px] font-semibold text-muted">{fix ? "Height" : `Height at ${trail.checkpoints[0]!.name}`}</p>
           <p className="readout -ml-1 text-[60px] leading-[0.95] font-extrabold min-[400px]:text-[68px]">{shown === null ? "––––" : height(shown)}<span className="ml-1.5 text-[17px] font-bold tracking-tight text-muted">mdpl</span></p>
         </div>
         <Readout label="Heading" value={fix?.heading == null ? "–––°" : heading(fix.heading)} className="pb-1.5 text-right" />

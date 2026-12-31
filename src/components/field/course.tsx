@@ -26,7 +26,7 @@ function Swing({ to, children }: { to: number; children: ReactNode }) {
 const TICKS = Array.from({ length: 72 }, (_, i) => i * 5);
 
 export function Course() {
-  const { pack, fix, ground, next, along, where } = useNavigation();
+  const { trail, fix, ground, next, along, where } = useNavigation();
   const source = useField((state) => state.source);
   const course = fix?.heading ?? null;
   return (
@@ -51,7 +51,7 @@ export function Course() {
           <Readout label={where === "far" ? "Straight line" : "On the trail"} value={lengthText(next.distance)} />
           <Readout label="Height now" value={ground === null ? "––––" : height(ground)} unit="m" />
         </dl>
-        {fix && where !== "far" ? <p className="mt-4 text-[13.5px] text-muted">{lengthText(along)} from {pack.checkpoints[0]!.name}</p> : null}
+        {fix && where !== "far" ? <p className="mt-4 text-[13.5px] text-muted">{lengthText(along)} from {trail.checkpoints[0]!.name}</p> : null}
       </section>
       <Controls />
     </>

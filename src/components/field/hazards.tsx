@@ -11,7 +11,7 @@ import { useField } from "@/stores/field";
 import { useSettings } from "@/stores/settings";
 
 export function Hazards() {
-  const { pack, fix } = useNavigation();
+  const { trail, fix } = useNavigation();
   const source = useField((state) => state.source);
   const startGps = useField((state) => state.startGps);
   const setPack = useSettings((state) => state.setPack);
@@ -45,9 +45,9 @@ export function Hazards() {
           ))}
         </ul>
         <p className="mt-3 text-[14px] leading-relaxed text-muted">The circles on the map show distance, not the official hazard zones. Those zones (KRB I to III) follow the valleys and reach much farther along some rivers: in 2010 people were moved back to 20 km.</p>
-        {pack.id === "merapi" ? null : <Button size="sm" className="mt-4" asChild><Link href="/" onClick={() => setPack("merapi")}>Show them on the map</Link></Button>}
+        {trail.hazard ? null : <Button size="sm" className="mt-4" asChild><Link href="/" onClick={() => setPack("merapi")}>Show them on the map</Link></Button>}
       </section>
-      {pack.id === "merapi" ? null : <section aria-label={pack.mountain} className="rounded-2xl border border-line bg-panel p-5"><h2 className="mb-2 text-[20px] font-extrabold">{pack.mountain}</h2><AccessNote pack={pack} /></section>}
+      {trail.hazard ? null : <section aria-label={trail.mountain} className="rounded-2xl border border-line bg-panel p-5"><h2 className="mb-2 text-[20px] font-extrabold">{trail.mountain}</h2><AccessNote access={trail.access} /></section>}
     </>
   );
 }

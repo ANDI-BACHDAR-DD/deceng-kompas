@@ -1,23 +1,29 @@
 "use client";
 
 import { useEffect } from "react";
+import { useTrail } from "@/hooks/use-trail";
+import { useWakeLock } from "@/hooks/use-wake-lock";
 import { useField } from "@/stores/field";
 import { usePacks } from "@/stores/packs";
+import { useRoutes } from "@/stores/routes";
 import { useSettings } from "@/stores/settings";
+import { useSteps } from "@/stores/steps";
 import { useUi, type InstallPromptEvent } from "@/stores/ui";
 
 const TICK = 200;
 
 /** Things that run once for the whole app: storage, the service worker, the walker of the simulator. */
 export function Runtime() {
-  const packId = useSettings((state) => state.packId);
+  const { packId } = useTrail();
   const ready = useSettings((state) => state.ready);
-  const saved = usePacks((state) => ["saved", "old"].includes(state.packs[packId].state));
+  const saved = usePacks((state) => packId !== null && ["saved", "old"].includes(state.packs[packId].state));
   const walking = useField((state) => state.source === "simulator" && state.playing);
 
   useEffect(() => {
     useSettings.getState().boot();
     void usePacks.getState().boot();
+    void useRoutes.getState().boot();
+    void useSteps.getState().boot();
     const { set } = useUi.getState();
     const offer = (event: Event) => {
       event.preventDefault();
@@ -46,8 +52,10 @@ export function Runtime() {
   }, []);
 
   useEffect(() => {
-    if (ready && saved) void usePacks.getState().open(packId);
+    if (ready && saved && packId) void usePacks.getState().open(packId);
   }, [ready, saved, packId]);
+
+  useWakeLock();
 
   useEffect(() => {
     if (!walking) return;
