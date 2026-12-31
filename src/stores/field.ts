@@ -1,7 +1,7 @@
 import { create } from "zustand";
-import { PACKS, type PackId } from "@/data/packs";
+import type { Trail } from "@/data/trails";
 import { bearing } from "@/lib/geo";
-import { fixOf, moved, start, step, STRAY, strayHeading, type Fix, type Walker } from "@/lib/simulate";
+import { fixOf, hasArrived, moved, start, step, STRAY, strayHeading, type Fix, type Walker } from "@/lib/simulate";
 
 export type Rate = 1 | 60 | 240;
 export type GpsProblem = "denied" | "unavailable" | "timeout" | "unsupported";
@@ -11,17 +11,25 @@ type Field = {
   source: "off" | "gps" | "simulator";
   fix: Fix | null;
   problem: GpsProblem | null;
-  packId: PackId | null;
+  /** The trail of the walker. Null unless the simulator is on. */
+  trail: Trail | null;
+  /** Counts the simulations, so that everybody knows when a new one begins. */
+  run: number;
   walker: Walker;
   playing: boolean;
   rate: Rate;
+  /** Whether the screen has to stay on while GPS runs. */
+  awake: boolean;
+  setAwake: (awake: boolean) => void;
   startGps: () => void;
   stop: () => void;
-  simulate: (packId: PackId) => void;
+  simulate: (trail: Trail) => void;
   setPlaying: (playing: boolean) => void;
   setRate: (rate: Rate) => void;
   stray: () => void;
   comeBack: () => void;
+  /** Lets the walker turn around and go down again, or up. */
+  turn: (back: boolean) => void;
   seek: (along: number) => void;
   tick: (seconds: number) => void;
 };
@@ -38,14 +46,17 @@ export const useField = create<Field>((set, get) => ({
   source: "off",
   fix: null,
   problem: null,
-  packId: null,
+  trail: null,
+  run: 0,
   walker: start,
   playing: false,
   rate: 60,
+  awake: false,
+  setAwake: (awake) => set({ awake }),
 
   startGps() {
     unwatch();
-    set({ source: "gps", fix: null, problem: null, playing: false, packId: null });
+    set({ source: "gps", fix: null, problem: null, playing: false, trail: null });
     if (!("geolocation" in navigator)) return set({ source: "off", problem: "unsupported" });
     watch = navigator.geolocation.watchPosition(
       ({ coords, timestamp }) => {
@@ -72,37 +83,41 @@ export const useField = create<Field>((set, get) => ({
   },
   stop() {
     unwatch();
-    set({ source: "off", fix: null, problem: null, playing: false, packId: null, walker: start });
+    set({ source: "off", fix: null, problem: null, playing: false, trail: null, walker: start });
   },
-  simulate(packId) {
+  simulate(trail) {
     unwatch();
-    set({ source: "simulator", packId, walker: start, playing: true, problem: null, fix: fixOf(PACKS[packId].track, start, Date.now()) });
+    set({ source: "simulator", trail, run: get().run + 1, walker: start, playing: true, problem: null, fix: fixOf(trail.track, start, Date.now()) });
   },
   setPlaying: (playing) => set({ playing }),
   setRate: (rate) => set({ rate }),
   stray() {
-    const { packId, walker } = get();
-    if (!packId) return;
-    const { track } = PACKS[packId];
-    set({ playing: true, walker: { along: walker.along, stray: { heading: walker.stray?.heading ?? strayHeading(track, walker.along), metres: walker.stray?.metres ?? 0, target: STRAY } } });
+    const { trail, walker } = get();
+    if (!trail) return;
+    const { track } = trail;
+    set({ playing: true, walker: { along: walker.along, back: walker.back, stray: { heading: walker.stray?.heading ?? strayHeading(track, walker.along), metres: walker.stray?.metres ?? 0, target: STRAY } } });
   },
   comeBack() {
     const { walker } = get();
-    if (walker.stray) set({ playing: true, walker: { along: walker.along, stray: { ...walker.stray, target: 0 } } });
+    if (walker.stray) set({ playing: true, walker: { ...walker, stray: { ...walker.stray, target: 0 } } });
+  },
+  turn(back) {
+    const { walker, trail } = get();
+    if (!trail) return;
+    set({ playing: true, walker: { along: walker.along, back, stray: walker.stray && back ? { ...walker.stray, target: 0 } : walker.stray } });
   },
   seek(along) {
-    const { packId } = get();
-    if (!packId) return;
-    const { track } = PACKS[packId];
-    const walker: Walker = { along: Math.min(track.length, Math.max(0, along)), stray: null };
+    const { trail } = get();
+    if (!trail) return;
+    const { track } = trail;
+    const walker: Walker = { along: Math.min(track.length, Math.max(0, along)), back: false, stray: null };
     set({ walker, fix: fixOf(track, walker, Date.now()) });
   },
   tick(seconds) {
-    const { packId, walker, rate, playing, source } = get();
-    if (source !== "simulator" || !packId || !playing) return;
-    const { track } = PACKS[packId];
+    const { trail, walker, rate, playing, source } = get();
+    if (source !== "simulator" || !trail || !playing) return;
+    const { track } = trail;
     const next = step(track, walker, seconds, rate);
-    const arrived = !next.stray && next.along >= track.length;
-    set({ walker: next, fix: fixOf(track, next, Date.now()), playing: !arrived });
+    set({ walker: next, fix: fixOf(track, next, Date.now()), playing: !hasArrived(track, next) });
   },
 }));
