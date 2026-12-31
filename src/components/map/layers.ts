@@ -1,5 +1,6 @@
 import type { Feature, FeatureCollection, LineString, Point as GeoPoint, Polygon } from "geojson";
 import type { StyleSpecification } from "maplibre-gl";
+import { ZONES, ZONE_TEXT } from "@/data/merapi";
 import type { Trail } from "@/data/trails";
 import type { Crumb, Way } from "@/lib/crumbs";
 import { move, type Point } from "@/lib/geo";
@@ -7,13 +8,14 @@ import { simplify } from "@/lib/gpx";
 import { contourLines, fromGrid, type Grid } from "@/lib/grid";
 import { part, stretches } from "@/lib/slope";
 import { bounds, circle } from "@/lib/tiles";
+import { SAFE_SHELTERS, shapes } from "@/lib/zones";
 import { pointAt } from "@/lib/track";
 import type { Vision } from "@/stores/settings";
 
 /** WebGL can't read CSS variables, so the colours of the map stand here once more. */
 export const INKS = {
-  day: { ink: "#f3f6fa", canvas: "#000000", muted: "#a3adbd", orange: "#ff5500", gentle: "#00f0ff", moderate: "#ffc233", steep: "#ff5500", contour: "#7690b0", light: "#50607a", shadow: "#000000", accent: "#1c2431" },
-  night: { ink: "#ff2a2a", canvas: "#000000", muted: "#ee2626", orange: "#ff2a2a", gentle: "#b81e1e", moderate: "#ff2a2a", steep: "#ff2a2a", contour: "#a01616", light: "#560a0a", shadow: "#000000", accent: "#200303" },
+  day: { ink: "#f3f6fa", canvas: "#000000", muted: "#a3adbd", orange: "#ff5500", gentle: "#00f0ff", moderate: "#ffc233", steep: "#ff5500", zone: "#ffc233", shelter: "#10b981", contour: "#7690b0", light: "#50607a", shadow: "#000000", accent: "#1c2431" },
+  night: { ink: "#ff2a2a", canvas: "#000000", muted: "#ee2626", orange: "#ff2a2a", gentle: "#b81e1e", moderate: "#ff2a2a", steep: "#ff2a2a", zone: "#b81e1e", shelter: "#ff2a2a", contour: "#a01616", light: "#560a0a", shadow: "#000000", accent: "#200303" },
 } as const satisfies Record<Vision, Record<string, string>>;
 
 /** An empty black map. The layers without a drawing hold a place in the order for those that come and go. */
@@ -24,6 +26,7 @@ export const STYLE: StyleSpecification = {
     { id: "ground", type: "background", paint: { "background-color": "#000000" } },
     { id: "above-relief", type: "background", layout: { visibility: "none" } },
     { id: "above-topo", type: "background", layout: { visibility: "none" } },
+    { id: "above-zones", type: "background", layout: { visibility: "none" } },
     { id: "above-trail", type: "background", layout: { visibility: "none" } },
   ],
 };
@@ -54,6 +57,12 @@ export const checkpointData = ({ track, checkpoints }: Trail) =>
 
 export const ringData = ({ hazard }: Trail) =>
   collect((hazard?.rings ?? []).map(({ km }): Feature<LineString, { km: number; name: string }> => ({ type: "Feature", properties: { km, name: `${km} km from the crater` }, geometry: { type: "LineString", coordinates: circle(hazard!.crater, km * 1_000, move) } })));
+
+/** The official zones. An outline that lies inside another one of the same zone is a hole in it. */
+export const zoneData = collect(
+  ([1, 2, 3] as const).flatMap((level) => shapes(ZONES[level]).map((shape): Feature<Polygon, { level: number; name: string }> => ({ type: "Feature", properties: { level, name: ZONE_TEXT[level].title }, geometry: { type: "Polygon", coordinates: shape.map((ring) => ring.map(([lon, lat]) => [lon!, lat!])) } }))),
+);
+export const shelterData = collect(SAFE_SHELTERS.map((shelter): Feature<GeoPoint, { name: string }> => ({ type: "Feature", properties: { name: shelter.name }, geometry: { type: "Point", coordinates: lonLat(shelter) } })));
 
 /** The steps, cut where some are missing. */
 export function crumbData(crumbs: readonly Crumb[]) {

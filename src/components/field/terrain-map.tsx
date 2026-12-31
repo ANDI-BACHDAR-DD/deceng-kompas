@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ZONES } from "@/data/merapi";
 import type { Checkpoint } from "@/data/packs";
 import { lengthText } from "@/lib/format";
 import { contours, gridStep, hillshade, toGrid, type Grid } from "@/lib/grid";
@@ -164,6 +165,7 @@ export function TerrainMap({ grid, navigation, span, className }: { grid: Grid |
               </g>
             );
           }) : null}
+          {pack.hazard && span === "area" ? ([1, 2, 3] as const).map((level) => <path key={level} d={ZONES[level].map((ring) => `${path(ring.map(([lon, lat]) => toGrid(origin, lat!, lon!)))}Z`).join("")} fill={level === 3 ? "var(--orange)" : "var(--moderate)"} fillOpacity={level === 1 ? 0.2 : 0.08} fillRule="evenodd" stroke={level === 3 ? "var(--orange)" : "var(--moderate)"} strokeWidth={level === 3 ? 1.6 : 1} />) : null}
           <path d={path(line)} fill="none" stroke="var(--canvas)" strokeWidth={span === "trail" ? 8 : 5} strokeLinejoin="round" strokeLinecap="round" opacity=".75" />
           {slopes.map(({ from, steepness, points }) => <path key={from} d={path(points)} fill="none" stroke={["var(--gentle)", "var(--moderate)", "var(--steep)"][steepness]} strokeWidth={(span === "trail" ? 3.5 : 2.5) + (steepness === 2 ? 1 : 0)} strokeLinejoin="round" strokeLinecap={steepness === 2 ? "butt" : "round"} strokeDasharray={steepness === 2 ? "5 2" : undefined} />)}
           {crumbs.length > 1 ? <path d={crumbs.map((crumb, i) => { const { x, y } = spot(crumb); return `${i && !crumb.gap ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`; }).join("")} fill="none" stroke="var(--ink)" strokeWidth="2.6" strokeDasharray="0.1 5" strokeLinecap="round" /> : null}

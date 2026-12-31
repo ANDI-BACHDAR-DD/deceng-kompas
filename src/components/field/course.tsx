@@ -116,10 +116,10 @@ export function Course() {
   const here = usePlace();
   const { aim, place, setAim } = useTarget();
   const from = here ?? pointAt(trail.track, 0);
-  const goal = aim === "place" && place ? { name: "Your own place", point: place, along: null } : aim === "start" ? { name: trail.checkpoints[0]!.name, point: pointAt(trail.track, 0), along: where === "on" || where === "off" ? along : null } : { name: next.name, point: pointAt(trail.track, next.along), along: where === "on" || where === "off" ? next.distance : null };
+  const goal = aim === "place" && place ? { name: place.name ?? "Your own place", point: place, along: null } : aim === "start" ? { name: trail.checkpoints[0]!.name, point: pointAt(trail.track, 0), along: where === "on" || where === "off" ? along : null } : { name: next.name, point: pointAt(trail.track, next.along), along: where === "on" || where === "off" ? next.distance : null };
   const straight = distance(from, goal.point);
   const target = here && straight > 5 ? bearing(from, goal.point) : null;
-  const aims: { value: Aim; label: string }[] = [{ value: "next", label: "Next point" }, { value: "start", label: "Start" }, ...(place ? [{ value: "place" as const, label: "My place" }] : [])];
+  const aims: { value: Aim; label: string }[] = [{ value: "next", label: "Next point" }, { value: "start", label: "Start" }, ...(place ? [{ value: "place" as const, label: place.name ? "Shelter" : "My place" }] : [])];
   return (
     <>
       <Dial target={target} />

@@ -14,7 +14,7 @@ import { useSettings } from "@/stores/settings";
 import { useSteps } from "@/stores/steps";
 import { useTiles } from "@/stores/tiles";
 import { useView } from "@/stores/view";
-import { accuracyData, area, checkpointData, contourData, crumbData, frameBounds, INKS, outsideData, ringData, STYLE, trailData, wayData } from "./layers";
+import { accuracyData, area, checkpointData, contourData, crumbData, frameBounds, INKS, outsideData, ringData, shelterData, STYLE, trailData, wayData, zoneData } from "./layers";
 import { register } from "./protocols";
 
 register();
@@ -122,6 +122,13 @@ export default function TopoMap({ grid, navigation, className, onBroken }: { gri
             <Layer id="topo" beforeId="above-topo" type="raster" paint={{ "raster-fade-duration": 0, "raster-brightness-max": vision === "day" ? 0.86 : 1 }} />
           </Source>
         ) : null}
+        {trail.hazard ? (
+          <Source id="zones" type="geojson" data={zoneData}>
+            <Layer id="zones" beforeId="above-zones" type="fill" paint={{ "fill-color": ["match", ["get", "level"], 3, inks.orange, inks.zone], "fill-opacity": ["match", ["get", "level"], 3, 0.13, 2, 0.07, 0.2], "fill-antialias": false }} />
+            <Layer id="zones-edge" beforeId="above-zones" type="line" paint={{ "line-color": ["match", ["get", "level"], 3, inks.orange, inks.zone], "line-width": ["match", ["get", "level"], 3, 2, 1.2], "line-opacity": 0.85 }} />
+            <Layer id="zones-name" beforeId="above-trail" type="symbol" layout={{ "symbol-placement": "line", "symbol-spacing": 340, "text-field": ["get", "name"], "text-font": fonts.sans, "text-size": 11.5 }} paint={{ "text-color": inks.ink, "text-halo-color": inks.canvas, "text-halo-width": 2 }} />
+          </Source>
+        ) : null}
         <Source id="rings" type="geojson" data={rings}>
           <Layer id="rings" beforeId="above-trail" type="line" paint={{ "line-color": inks.orange, "line-width": ["case", ["==", ["get", "km"], 3], 2, 1.4], "line-dasharray": [1, 3], "line-opacity": 0.9 }} layout={{ "line-cap": "round" }} />
           <Layer id="rings-name" beforeId="above-trail" type="symbol" layout={{ "symbol-placement": "line", "symbol-spacing": 420, "text-field": ["get", "name"], "text-font": fonts.sans, "text-size": 11.5 }} paint={{ "text-color": inks.ink, "text-halo-color": inks.canvas, "text-halo-width": 2 }} />
@@ -141,6 +148,12 @@ export default function TopoMap({ grid, navigation, className, onBroken }: { gri
           <Layer id="way-edge" beforeId="above-trail" type="line" layout={{ "line-cap": "round", "line-join": "round" }} paint={{ "line-color": inks.canvas, "line-width": 10 }} />
           <Layer id="way" beforeId="above-trail" type="line" layout={{ "line-cap": "round", "line-join": "round" }} paint={{ "line-color": inks.ink, "line-width": 5 }} />
         </Source>
+        {trail.hazard ? (
+          <Source id="shelters" type="geojson" data={shelterData}>
+            <Layer id="shelters" type="circle" paint={{ "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 3, 13, 7], "circle-color": inks.shelter, "circle-stroke-color": inks.canvas, "circle-stroke-width": 1.5 }} />
+            <Layer id="shelters-name" type="symbol" minzoom={11.2} layout={{ "text-field": ["get", "name"], "text-font": fonts.sans, "text-size": 12, "text-variable-anchor": ["left", "right", "top", "bottom"], "text-radial-offset": 0.8, "text-max-width": 10 }} paint={{ "text-color": inks.ink, "text-halo-color": inks.canvas, "text-halo-width": 2 }} />
+          </Source>
+        ) : null}
         <Source id="checkpoints" type="geojson" data={points}>
           <Layer id="checkpoints" type="circle" paint={{ "circle-radius": ["case", ["get", "main"], 5, 3.8], "circle-color": inks.canvas, "circle-stroke-color": inks.ink, "circle-stroke-width": 2.2 }} />
           <Layer id="checkpoints-name" type="symbol" layout={{ "text-field": ["get", "name"], "text-font": fonts.sans, "text-size": 12.5, "text-variable-anchor": ["left", "right", "top", "bottom"], "text-radial-offset": 0.9, "text-justify": "auto", "symbol-sort-key": ["get", "rank"], "text-max-width": 12 }} paint={{ "text-color": inks.ink, "text-halo-color": inks.canvas, "text-halo-width": 2 }} />

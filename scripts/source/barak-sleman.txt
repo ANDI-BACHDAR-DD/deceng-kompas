@@ -1,0 +1,55 @@
+# Sebaran lokasi barak pengungsian di Kabupaten Sleman tahun 2020, geoportal of Sleman, read on 31 December 2026 from
+# https://geoportal.slemankab.go.id/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&typename=geonode:a__3404_50kb_pt_sebaran_barak_pengungsian_2020&outputFormat=json
+# easting | northing (UTM 49S) | name | place | people, 0 if not given | zone that the disaster agency (BPBD) writes down, 0 for none
+430399|9154198|Barak Baru Kecamatan|Wonokerto, Turi|0|0
+432749|9157082|Barak Girikerto|Soprayan, Girikerto, Turi|300|0
+441540|9153283|Barak Gayam|Gayam, Argomulyo, Cangkringan|300|3
+442810|9149101|Barak Koripan|Koripan, Sindumartani, Ngemplak|300|0
+435611|9155276|Barak Pandanpuro|Pandanpuro, Hargobinangun, Pakem|300|0
+439309|9151214|Barak Randusari|Randusari, Argomulyo, Cangkringan|300|0
+437689|9150662|Barak Umbulmartani|Grogolan, Umbulmartani, Ngemplak|300|0
+437426|9153982|Barak Brayut|Brayut, Wukirsari, Cangkringan|300|0
+438254|9153419|Barak Kiyaran|Kiyaran, Wukirsari, Cangkringan|322|0
+438854|9155547|Barak Plosokerep|Plosokerep, Umbulharjo, Cangkringan|300|2
+423625|9152757|Barak Pondokrejo|Banjarharjo, Pondokrejo, Tempel|300|0
+433024|9154545|Barak Purwobinangun|Watuadeg, Purwobinangun, Pakem|300|0
+441471|9144016|Barak Tirtomartani|Kedulan, Tirtomartani, Kalasan|300|0
+431913|9157558|Barak Wonokerto|Wonokerto, Turi|0|0
+433043|9155495|Barak Tanggung|Girikerto, Turi|0|0
+441314|9154568|Barak Desa Glagaharjo|Glagaharjo, Cangkringan|0|3
+442256|9149694|Barak Sindumartani|Sindumartani, Ngemplak|0|1
+435026|9155414|Barak Gondanglegi|Hargobinangun, Pakem|0|0
+437460|9157028|Barak Desa Umbulharjo|Umbulharjo, Cangkringan|0|2
+439697|9157102|Barak Pagerjurang|Kepuharjo, Cangkringan|0|2
+427608|9156229|Barak Merdikorejo|Merdikorejo, Tempel|0|0
+440628|9148841|Barak Bimomartani|Bimomartani, Ngemplak|0|0
+434272|9153366|Barak Candibinangun|Candibinangun, Pakem|0|0
+421508|9148730|Barak Banyurejo|Banyurejo, Tempel|0|0
+423381|9151579|Barak Sumberejo|Sumberejo, Tempel|0|0
+425627|9154147|Barak Lumbungrejo|Lumbungrejo, Tempel|0|0
+434862|9150288|Barak UII|Umbulmartani, Ngemplak|0|0
+436714|9155599|Barak Desa Hargobinangun|Hargobinangun, Pakem|0|2
+433170|9154402|Barak Purwobinangun 2|Purwobinangun, Pakem|0|0
+432973|9154444|Barak Desa Purwobinangun|Purwobinangun, Pakem|0|0
+441018|9148908|Barak Desa Bimomartani|Bimomartani, Ngemplak|0|0
+439625|9157117|Barak Desa Kepuharjo|Kepuharjo, Cangkringan|0|2
+428014|9145051|Youth Centre|Triharjo, Sleman|0|0
+427862|9147706|GOR Pangukan|Pangukan, Tridadi, Sleman|0|0
+436868|9148780|PPPPTK Seni dan Budaya|Klidon, Sukoharjo, Ngaglik|0|0
+440324|9150786|PSAA Banjarharjo|Bimomartani, Ngemplak|0|0
+438660|9153495|Barak Desa Wukirsari|Wukirsari, Cangkringan|0|0
+429057|9147346|Barak Desa Tridadi|Tridadi, Sleman|0|0
+429996|9148759|Barak Desa Pandowoharjo|Pandowoharjo, Sleman|0|0
+429154|9150804|Barak Desa Trimulyo|Trimulyo, Sleman|0|0
+431543|9153877|Barak Desa Donokerto|Donokerto, Turi|0|0
+429056|9154033|Barak Desa Bangunkerto|Bangunkerto, Turi|0|0
+425888|9150429|Barak Desa Caturharjo|Caturharjo, Sleman|0|0
+426179|9152858|Barak Desa Margorejo|Margorejo, Tempel|0|0
+440052|9153305|Barak Desa Argomulyo|Argomulyo, Cangkringan|0|2
+432850|9153409|MTsN 7 Sleman|Bunder, Purwobinangun, Pakem|0|0
+432565|9150195|Barak Desa Donoharjo|Donoharjo, Ngaglik|0|0
+432806|9151775|Pondok Darul Hikmah|Sembung, Purwobinangun, Pakem|0|0
+436480|9152788|SLB Pakem|Pakem|0|0
+436260|9153356|Balai Desa Pakembinangun|Pakembinangun, Pakem|0|0
+436269|9153407|SMA Negeri 1 Pakem|Gambiran, Pakembinangun, Pakem|0|0
+442059|9147578|SD Koroulon|Koroulon, Bimomartani, Ngemplak|0|0
