@@ -1,5 +1,6 @@
-import { Phone } from "lucide-react";
+import { Cross, IdCard, Phone } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PositionCard } from "@/components/field/position-card";
 import { Page } from "@/components/shell/page";
 import { Message } from "@/components/sos/message";
@@ -14,6 +15,10 @@ export default function Sos() {
       <div className="grid grid-cols-2 gap-3">
         <Button asChild variant="orange" size="lg" className="h-24 flex-col gap-1"><a href="tel:115"><span className="readout flex items-center gap-2 text-[34px] leading-none font-extrabold"><Phone aria-hidden="true" />115</span><span className="text-[13px]">Search and rescue</span></a></Button>
         <Button asChild size="lg" className="h-24 flex-col gap-1"><a href="tel:112"><span className="readout flex items-center gap-2 text-[34px] leading-none font-extrabold"><Phone aria-hidden="true" />112</span><span className="text-[13px]">Any emergency</span></a></Button>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <Button asChild><Link href="/hazards#first-aid"><Cross aria-hidden="true" />First aid</Link></Button>
+        <Button asChild><Link href="/medical"><IdCard aria-hidden="true" />Medical card</Link></Button>
       </div>
       <Signals />
       <PositionCard strict />

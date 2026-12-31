@@ -1,6 +1,6 @@
 {
   "name": "deceng-kompas",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Offline mountain, trail and disaster navigator: topographic packs, a trail simulator and rescue instruments that work without a signal",
   "type": "module",
@@ -16,7 +16,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "icons": "node scripts/build-icons.mjs",
-    "packs": "node scripts/build-packs.mjs"
+    "packs": "node scripts/build-packs.mjs",
+    "hazards": "node scripts/build-hazards.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -32,6 +33,7 @@
     "react-map-gl": "^8.2.0",
     "recharts": "^3.11.3",
     "tailwind-merge": "^3.7.3",
+    "uqr": "^0.1.3",
     "zustand": "^5.1.1"
   },
   "devDependencies": {

@@ -2,7 +2,9 @@ import { dmsPlain, utmText } from "./coordinates";
 import { length } from "./format";
 import type { Point } from "./geo";
 
-export type Person = { name: string; blood: string; note: string };
+/** What the person wrote about himself or herself. Everything may be empty, and nothing leaves the phone by itself. */
+export type Person = { name: string; blood: string; note: string; born: string; allergies: string; conditions: string; medicines: string };
+export const NOBODY: Person = { name: "", blood: "", note: "", born: "", allergies: "", conditions: "", medicines: "" };
 export type Language = "id" | "en";
 export type Report = {
   place: (Point & { /** Null for the last place that was recorded, some time ago. */ accuracy: number | null; at: number; height: number | null }) | null;

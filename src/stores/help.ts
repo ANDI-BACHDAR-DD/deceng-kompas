@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { readSetting, writeSetting } from "@/db/settings";
-import type { Language, Person } from "@/lib/message";
+import { NOBODY, type Language, type Person } from "@/lib/message";
 
 export type Contact = { id: string; name: string; number: string };
 export const BLOOD = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
@@ -23,7 +23,7 @@ export function restore(stored: unknown): Partial<Kept> {
   const person = record(all.person);
   const blood = text(person.blood, 3);
   return {
-    person: { name: text(person.name, 40), blood: (BLOOD as readonly string[]).includes(blood) ? blood : "", note: text(person.note, 80) },
+    person: { name: text(person.name, 40), blood: (BLOOD as readonly string[]).includes(blood) ? blood : "", note: text(person.note, 80), born: text(person.born, 20), allergies: text(person.allergies, 80), conditions: text(person.conditions, 80), medicines: text(person.medicines, 80) },
     people: typeof all.people === "number" && all.people >= 1 && all.people <= 99 ? Math.round(all.people) : 1,
     contacts: (Array.isArray(all.contacts) ? all.contacts : []).map(record).filter((contact) => /^\+\d{8,15}$/.test(text(contact.number, 20))).slice(0, 5).map((contact) => ({ id: text(contact.id, 40) || crypto.randomUUID(), name: text(contact.name, 30), number: text(contact.number, 20) })),
     language: all.language === "en" ? "en" : "id",
@@ -31,7 +31,7 @@ export function restore(stored: unknown): Partial<Kept> {
 }
 
 export const useHelp = create<Help>((set, get) => ({
-  person: { name: "", blood: "", note: "" },
+  person: NOBODY,
   people: 1,
   contacts: [],
   language: "id",

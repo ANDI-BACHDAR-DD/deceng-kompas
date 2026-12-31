@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { advice, between, calm, headingOf } from "@/lib/compass";
 import { declination, field } from "@/lib/magnetic";
-import { compose, parts, phoneNumber, smsLink, type Report } from "@/lib/message";
+import { compose, NOBODY, parts, phoneNumber, smsLink, type Report } from "@/lib/message";
 import { DOT, isOn, roundLength, SOS, SOS_LENGTH, untilChange } from "@/lib/morse";
 
 describe("the magnetic field", () => {
@@ -86,7 +86,7 @@ describe("SOS in Morse", () => {
 });
 
 describe("the message", () => {
-  const report: Report = { place: { lat: -7.54, lon: 110.4464, accuracy: 6.4, at: Date.UTC(2026, 11, 31, 10, 5), height: 2_484.4 }, trail: { name: "Merapi, New Selo", along: 1_880, start: "New Selo" }, person: { name: "Sari", blood: "O+", note: "" }, people: 3, practice: false, offset: 420 };
+  const report: Report = { place: { lat: -7.54, lon: 110.4464, accuracy: 6.4, at: Date.UTC(2026, 11, 31, 10, 5), height: 2_484.4 }, trail: { name: "Merapi, New Selo", along: 1_880, start: "New Selo" }, person: { ...NOBODY, name: "Sari", blood: "O+" }, people: 3, practice: false, offset: 420 };
   it("says what, where, when and who, in Indonesian", () => {
     expect(compose(report, "id")).toBe(`SOS. Butuh bantuan SAR. Tolong telepon 115.\nPosisi 31/12 17:05 WIB, akurasi 6 m:\n7 32'24.0"S 110 26'47.0"E\nUTM 49M 438926 9166516\nTinggi 2484 m\nJalur Merapi, New Selo, 1.88 km dari New Selo\nSari, 3 orang, Gol. darah O+\nhttps://maps.google.com/?q=-7.54000,110.44640`);
   });
