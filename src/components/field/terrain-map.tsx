@@ -4,9 +4,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Checkpoint } from "@/data/packs";
 import { lengthText } from "@/lib/format";
 import { contours, gridStep, hillshade, toGrid, type Grid } from "@/lib/grid";
+import { part, stretches } from "@/lib/slope";
 import { pointAt } from "@/lib/track";
 import type { Navigation } from "@/hooks/use-navigation";
+import { useField } from "@/stores/field";
 import { useSettings } from "@/stores/settings";
+import { useSteps } from "@/stores/steps";
+import { useView } from "@/stores/view";
 
 type Span = "trail" | "area";
 type Size = { width: number; height: number };
@@ -98,6 +102,11 @@ export function TerrainMap({ grid, navigation, span, className }: { grid: Grid |
 
   const origin = pack.frame;
   const lat = pack.track.points[0]!.lat;
+  const slopes = useMemo(() => stretches(pack.track).map(({ from, to, steepness }) => ({ from, steepness, points: part(pack.track, from, to).map((p) => toGrid(origin, p.lat, p.lon)) })), [pack, origin]);
+  const simulated = useField((state) => state.source === "simulator");
+  const crumbs = useSteps((state) => (simulated ? state.practice : state.real));
+  const way = useSteps((state) => state.way);
+  const probe = useView((state) => state.probe);
   const line = useMemo(() => pack.track.points.map((p) => toGrid(origin, p.lat, p.lon)), [pack, origin]);
   const view = useMemo(() => {
     if (!size) return null;
@@ -137,7 +146,6 @@ export function TerrainMap({ grid, navigation, span, className }: { grid: Grid |
   const spot = (p: { lat: number; lon: number }) => put(toGrid(origin, p.lat, p.lon));
   const path = (points: { x: number; y: number }[]) => points.map((p, i) => { const { x, y } = put(p); return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`; }).join("");
   const me = fix && where !== "far" ? spot(fix) : null;
-  const passed = where === "nowhere" || where === "far" ? 0 : pack.track.at.findIndex((d) => d > along);
   const metresPerPixel = view ? gridStep(lat) / view.scale : 1;
   const bar = size ? scaleBar(metresPerPixel, size.width) : null;
 
@@ -157,8 +165,10 @@ export function TerrainMap({ grid, navigation, span, className }: { grid: Grid |
             );
           }) : null}
           <path d={path(line)} fill="none" stroke="var(--canvas)" strokeWidth={span === "trail" ? 8 : 5} strokeLinejoin="round" strokeLinecap="round" opacity=".75" />
-          <path d={path(line)} fill="none" stroke="var(--cyan)" strokeWidth={span === "trail" ? 3.5 : 2.5} strokeLinejoin="round" strokeLinecap="round" />
-          {passed > 1 ? <path d={path(line.slice(0, passed))} fill="none" stroke="var(--canvas)" strokeWidth="1.6" strokeLinejoin="round" strokeDasharray="1 5" strokeLinecap="round" /> : null}
+          {slopes.map(({ from, steepness, points }) => <path key={from} d={path(points)} fill="none" stroke={["var(--gentle)", "var(--moderate)", "var(--steep)"][steepness]} strokeWidth={(span === "trail" ? 3.5 : 2.5) + (steepness === 2 ? 1 : 0)} strokeLinejoin="round" strokeLinecap={steepness === 2 ? "butt" : "round"} strokeDasharray={steepness === 2 ? "5 2" : undefined} />)}
+          {crumbs.length > 1 ? <path d={crumbs.map((crumb, i) => { const { x, y } = spot(crumb); return `${i && !crumb.gap ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`; }).join("")} fill="none" stroke="var(--ink)" strokeWidth="2.6" strokeDasharray="0.1 5" strokeLinecap="round" /> : null}
+          {way ? <><path d={path(way.track.points.map((p) => toGrid(origin, p.lat, p.lon)))} fill="none" stroke="var(--canvas)" strokeWidth="9" strokeLinejoin="round" /><path d={path(way.track.points.map((p) => toGrid(origin, p.lat, p.lon)))} fill="none" stroke="var(--ink)" strokeWidth="4.5" strokeLinejoin="round" strokeLinecap="round" /></> : null}
+          {probe ? (() => { const p = spot(pointAt(pack.track, probe.along)); return <circle cx={p.x} cy={p.y} r="6" fill="var(--cyan)" stroke="var(--ink)" strokeWidth="2.5" />; })() : null}
           {span === "trail" ? pack.checkpoints.map((point) => {
             const p = spot(pointAt(pack.track, point.along));
             // Of two points that lie on top of each other, the higher one keeps its name.

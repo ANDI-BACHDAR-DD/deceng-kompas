@@ -2,8 +2,9 @@
 
 import { Layers, LoaderCircle } from "lucide-react";
 import dynamic from "next/dynamic";
-import { Component, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Component, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { useCanDraw } from "@/hooks/use-can-draw";
 import type { Navigation } from "@/hooks/use-navigation";
 import type { Grid } from "@/lib/grid";
 import { cn } from "@/lib/utils";
@@ -12,17 +13,6 @@ import { useView } from "@/stores/view";
 import { TerrainMap } from "../field/terrain-map";
 
 const TopoMap = dynamic(() => import("./topo-map"), { ssr: false, loading: () => <p role="status" className="absolute inset-0 grid place-items-center text-muted"><LoaderCircle className="size-6 animate-spin" aria-hidden="true" /><span className="sr-only">Opening the map</span></p> });
-
-let able: boolean | null = null;
-/** The map needs WebGL 2. Old phones and some locked-down browsers don't have it. */
-function canDraw(): boolean {
-  if (able === null) {
-    const context = document.createElement("canvas").getContext("webgl2");
-    able = context !== null;
-    context?.getExtension("WEBGL_lose_context")?.loseContext();
-  }
-  return able;
-}
 
 /** Catches a map that fails while it starts, so that the simple one can take its place. */
 class Guard extends Component<{ children: ReactNode; onBroken: () => void }, { broken: boolean }> {
@@ -43,7 +33,7 @@ const link = "underline decoration-line-strong underline-offset-2";
 /** The map, and a simpler drawing of the same trail for phones that can't show it. */
 export function MapView({ grid, navigation }: { grid: Grid | undefined; navigation: Navigation }) {
   const [broken, setBroken] = useState(false);
-  const drawable = useSyncExternalStore(() => () => undefined, canDraw, () => true);
+  const drawable = useCanDraw();
   const { shown, setShown } = useTiles();
   const span = useView((state) => state.span);
   const simple = broken || !drawable;

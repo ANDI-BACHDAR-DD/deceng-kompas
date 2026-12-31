@@ -3,6 +3,7 @@
 import { Download, Trash2, X } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
+import { useCanDraw } from "@/hooks/use-can-draw";
 import type { Trail } from "@/data/trails";
 import { bytes } from "@/lib/format";
 import { CORRIDOR, corridor } from "@/lib/tiles";
@@ -16,10 +17,13 @@ const TYPICAL = 38_000;
 export function TileSaver({ trail, className }: { trail: Trail; className?: string }) {
   const set = useTiles((state) => state.sets[trail.id]);
   const { check, save, cancel, remove } = useTiles.getState();
+  const drawable = useCanDraw();
   const count = useMemo(() => corridor(trail.track).length, [trail]);
   useEffect(() => {
     void check(trail.id);
   }, [check, trail.id]);
+  // Nobody should save megabytes that this browser can never show.
+  if (!drawable && set?.state !== "saved") return <p className={cn("text-[13px] leading-snug text-muted", className)}>This browser has no WebGL 2, so it shows the simple map. The detailed one opens in a current Chrome, Edge, Firefox or Safari.</p>;
   const saved = set?.state === "saved";
   const saving = set?.state === "saving";
   return (
