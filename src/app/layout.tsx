@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { Beacon } from "@/components/sos/beacon";
 import { Dock } from "@/components/shell/dock";
 import { Header } from "@/components/shell/header";
 import { Runtime } from "@/components/shell/runtime";
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Header />
         {children}
         <Dock />
+        <Beacon />
         <Toast />
       </body>
     </html>

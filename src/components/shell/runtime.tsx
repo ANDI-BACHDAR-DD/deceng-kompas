@@ -4,10 +4,12 @@ import { useEffect } from "react";
 import { useTrail } from "@/hooks/use-trail";
 import { useWakeLock } from "@/hooks/use-wake-lock";
 import { useField } from "@/stores/field";
+import { useHelp } from "@/stores/help";
 import { usePacks } from "@/stores/packs";
 import { useRoutes } from "@/stores/routes";
 import { useSettings } from "@/stores/settings";
 import { useSteps } from "@/stores/steps";
+import { useTarget } from "@/stores/target";
 import { useUi, type InstallPromptEvent } from "@/stores/ui";
 
 const TICK = 200;
@@ -24,6 +26,8 @@ export function Runtime() {
     void usePacks.getState().boot();
     void useRoutes.getState().boot();
     void useSteps.getState().boot();
+    void useHelp.getState().boot();
+    void useTarget.getState().boot();
     const { set } = useUi.getState();
     const offer = (event: Event) => {
       event.preventDefault();
