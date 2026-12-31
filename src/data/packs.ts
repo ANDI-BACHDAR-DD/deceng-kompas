@@ -146,4 +146,4 @@ export function accessNow(access: Access, now: number) {
 }
 
 /** The next checkpoint after a distance from the start, or the last one. */
-export const nextCheckpoint = (pack: Pack, along: number): Checkpoint => pack.checkpoints.find((point) => point.along > along + 15) ?? pack.checkpoints[pack.checkpoints.length - 1]!;
+export const nextCheckpoint = ({ checkpoints }: { checkpoints: readonly Checkpoint[] }, along: number): Checkpoint => checkpoints.find((point) => point.along > along + 15) ?? checkpoints[checkpoints.length - 1]!;

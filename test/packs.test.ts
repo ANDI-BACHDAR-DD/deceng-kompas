@@ -42,7 +42,7 @@ describe.each(PACK_IDS)("the %s pack", (id) => {
   });
   it("gives a walker who strays anywhere on the trail an alarm", () => {
     for (let along = 0; along <= pack.track.length; along += pack.track.length / 40) {
-      const walker: Walker = { along, stray: { heading: strayHeading(pack.track, along), metres: STRAY, target: STRAY } };
+      const walker: Walker = { along, back: false, stray: { heading: strayHeading(pack.track, along), metres: STRAY, target: STRAY } };
       expect(nearest(pack.track, fixOf(pack.track, walker, 0)).off).toBeGreaterThan(OFF_TRAIL);
     }
   });
@@ -85,12 +85,12 @@ describe("access", () => {
 describe("a simulated walker", () => {
   const { track } = PACKS.merapi;
   it("leaves the trail, stops there, and comes back", () => {
-    let walker: Walker = { along: 900, stray: { heading: 90, metres: 0, target: STRAY } };
+    let walker: Walker = { along: 900, back: false, stray: { heading: 90, metres: 0, target: STRAY } };
     for (let i = 0; i < 20; i++) walker = step(track, walker, 0.25, 60);
-    expect(walker).toEqual({ along: 900, stray: { heading: 90, metres: STRAY, target: STRAY } });
+    expect(walker).toEqual({ along: 900, back: false, stray: { heading: 90, metres: STRAY, target: STRAY } });
     walker = { ...walker, stray: { ...walker.stray!, target: 0 } };
     for (let i = 0; i < 20 && walker.stray; i++) walker = step(track, walker, 0.25, 60);
-    expect(walker).toEqual({ along: 900, stray: null });
+    expect(walker).toEqual({ along: 900, back: false, stray: null });
   });
-  it("stands still at the end", () => expect(fixOf(track, { along: track.length, stray: null }, 7)).toMatchObject({ heading: null, speed: 0, at: 7 }));
+  it("stands still at the end", () => expect(fixOf(track, { along: track.length, back: false, stray: null }, 7)).toMatchObject({ heading: null, speed: 0, at: 7 }));
 });
