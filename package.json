@@ -1,6 +1,6 @@
 {
   "name": "deceng-kompas",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Offline mountain, trail and disaster navigator: topographic packs, a trail simulator and rescue instruments that work without a signal",
   "type": "module",
@@ -9,7 +9,8 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/build-service-worker.mjs",
+    "predev": "node scripts/copy-map-worker.mjs",
+    "build": "node scripts/copy-map-worker.mjs && next build && node scripts/build-service-worker.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
@@ -23,16 +24,20 @@
     "framer-motion": "^15.0.4",
     "idb": "^8.0.4",
     "lucide-react": "^1.98.0",
+    "maplibre-gl": "^6.23.1",
     "next": "^15.5.31",
     "radix-ui": "^1.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-map-gl": "^8.2.0",
+    "recharts": "^3.11.3",
     "tailwind-merge": "^3.7.3",
     "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@tailwindcss/postcss": "^4.3.5",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

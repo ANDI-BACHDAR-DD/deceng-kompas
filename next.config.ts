@@ -2,14 +2,17 @@ import type { NextConfig } from "next";
 
 const dev = process.env.NODE_ENV === "development";
 
-/** A page can open connections to this site, and the browser refuses everything else. */
+/**
+ * A page can open connections to this site and to the pictures of OpenTopoMap, and the browser refuses everything else.
+ * The map library starts its own worker from this site.
+ */
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self' data:",
-  `connect-src 'self'${dev ? " ws:" : ""}`,
+  `connect-src 'self' https://a.tile.opentopomap.org https://b.tile.opentopomap.org https://c.tile.opentopomap.org${dev ? " ws:" : ""}`,
   "worker-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
