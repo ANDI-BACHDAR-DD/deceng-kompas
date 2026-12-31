@@ -10,8 +10,3 @@ export function Page({ title, lead, children, className }: { title: string; lead
     </main>
   );
 }
-
-/** Says what a page can't do yet, so nobody counts on it up there. */
-export function NotYet({ children }: { children: ReactNode }) {
-  return <p className="rounded-2xl border border-dashed border-line-strong px-5 py-4 text-[14px] leading-relaxed text-muted"><strong className="font-bold text-ink">Not in this version yet.</strong> {children}</p>;
-}

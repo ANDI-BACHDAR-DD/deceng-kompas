@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import { Hazards } from "@/components/field/hazards";
-import { NotYet, Page } from "@/components/shell/page";
+import { HazardView } from "@/components/hazards/view";
+import { Page } from "@/components/shell/page";
 
-export const metadata: Metadata = { title: "Hazards", description: "How far to stay from the crater of Merapi, valley by valley." };
+export const metadata: Metadata = { title: "Hazards", description: "Official hazard zones and shelters of Merapi, first aid, and the emergency bag. All of it without a connection." };
 
 export default function HazardPage() {
-  return (
-    <Page title="Hazards">
-      <Hazards />
-      <NotYet>Evacuation shelters, first aid, the emergency bag and the medical card come in phase 4. Shelters are left out until their positions are confirmed, because a wrong arrow is worse than none.</NotYet>
-    </Page>
-  );
+  return <Page title="Hazard & Med"><HazardView /></Page>;
 }

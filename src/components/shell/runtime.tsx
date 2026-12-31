@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useTrail } from "@/hooks/use-trail";
 import { useWakeLock } from "@/hooks/use-wake-lock";
+import { useBag } from "@/stores/bag";
 import { useField } from "@/stores/field";
 import { useHelp } from "@/stores/help";
 import { usePacks } from "@/stores/packs";
@@ -28,6 +29,7 @@ export function Runtime() {
     void useSteps.getState().boot();
     void useHelp.getState().boot();
     void useTarget.getState().boot();
+    void useBag.getState().boot();
     const { set } = useUi.getState();
     const offer = (event: Event) => {
       event.preventDefault();
