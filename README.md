@@ -10,8 +10,8 @@ Offline maps, trails and rescue instruments for Merapi, Merbabu and Rinjani: **[
 |---|---|---|
 | 1 | Instrument design, night vision, offline storage, three mountain packs, trail simulator | Ready |
 | 2 | MapLibre map with slopes, detailed map for offline use, GPX files, elevation scrubber, breadcrumbs and backtrack | Ready |
-| 3 | Magnetic compass, DMS, UTM and Plus Codes, 3,150 Hz whistle, light beacon, SMS | Next |
-| 4 | Hazard zones and shelters, first aid, medical card | Planned |
+| 3 | Magnetic compass, DMS, UTM and Plus Codes, 3,150 Hz whistle, light beacon, SMS | Ready |
+| 4 | Hazard zones and shelters, first aid, medical card | Next |
 
 ## How it stays useful without a signal
 
@@ -54,6 +54,31 @@ flowchart LR
 - **Gaps stay visible.** A browser stops GPS when the screen goes dark. Where nothing was recorded the app says that the line is a guess. A switch keeps the screen on, at the cost of battery.
 - **Steps survive a closed app.** They start anew after 36 hours, or after an hour at a place more than 5 km away.
 
+## Sensors and signals
+
+```mermaid
+flowchart LR
+  MAG[Magnetometer] --> TILT[Heading, also while<br/>the phone is raised] --> CALM[Low-pass filter] --> TRUE[Declination, WMM2025<br/>and own correction] --> DIAL[Dial, target,<br/>way back]
+  WALK[GPS course] -. no sensor .-> DIAL
+  HAND[Slider] -. no sensor .-> DIAL
+  CLOCK[One clock] --> TONE[Whistle, 3,150 Hz<br/>Web Audio] & LAMP[Camera lamp] & SCREEN[White or orange screen]
+  POS[Position, or the last step] --> SMS[SMS text, two parts] --> APP[Message app of the phone]
+```
+
+- **True north.** A needle points to magnetic north. The app calculates the difference from the World Magnetic Model, about 0.8° east on Merapi, and corrects it. The dial therefore matches the map.
+- **SOS is one sign:** three short, three long, three short, with a dot of 0.24 s. The light flashes at most about twice a second, below the three that can trigger a seizure. "Rest and listen" gives one SOS every 30 seconds.
+- **The app never sends anything by itself.** It opens the message app with the text filled in, and the person presses send. Name, blood type and contacts stay on the phone.
+- **The text avoids the degree sign.** One such letter would cut the length of an SMS from 160 to 70. With the simulator on, the text begins with "LATIHAN, BUKAN DARURAT" (practice, not an emergency).
+- 115 is a number for calls. Basarnas names no public number for emergency texts that we could confirm, so the message goes to contacts who can call.
+
+| Form | How it is calculated |
+|---|---|
+| DMS | `d = ⌊φ⌋`, `m = ⌊60·(φ − d)⌋`, `s = 3600·(φ − d) − 60·m`, rounded to 0.1″ (3 m) before it is split |
+| UTM | Krüger series of the transverse Mercator projection on WGS 84, `k₀ = 0.9996`, false easting 500 km, false northing 10,000 km in the south |
+| Plus Code | Base 20 in five pairs (14 m), and one more digit for about 3 m |
+
+The converter also reads `LS`, `LU`, `BT` and `BB`, decimal commas, and `49S` in the sense of "zone 49, south".
+
 ## The numbers
 
 | | |
@@ -71,6 +96,7 @@ flowchart LR
 - **Heights:** [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS, zoom 12. The summits come out within 2% of their official heights.
 - **Detailed map:** map data © OpenStreetMap contributors, SRTM; map style © [OpenTopoMap](https://opentopomap.org) ([CC-BY-SA](https://creativecommons.org/licenses/by-sa/3.0/)). Volunteers run that server and ask apps not to download in bulk, so the app takes a strip along one trail and never a region. The tile servers of OpenStreetMap itself forbid offline downloads and are not used.
 - **GPX files** are read on the phone and sent nowhere. Inside a pack their heights are replaced by those of the relief.
+- **Magnetic model:** [World Magnetic Model 2025](https://doi.org/10.25921/aqfd-sd83) of NOAA NCEI and the British Geological Survey, valid until the end of 2029. The tests hold all twelve test values that NOAA publishes, and 56 positions converted with PROJ and with the Plus Code library of Google.
 - **Access and hazard distances:** the national parks and BPPTKG, through the news reports linked in the app, each with the day it was read. A phone without a signal can't know what changed since, so the app shows the age of every note.
 - The circles around Merapi are the distances that BPPTKG names. They are **not** the official hazard zones (KRB), which follow the valleys.
 

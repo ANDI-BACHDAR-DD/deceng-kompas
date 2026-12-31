@@ -1,6 +1,6 @@
 {
   "name": "deceng-kompas",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Offline mountain, trail and disaster navigator: topographic packs, a trail simulator and rescue instruments that work without a signal",
   "type": "module",
