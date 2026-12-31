@@ -9,8 +9,8 @@ Offline maps, trails and rescue instruments for Merapi, Merbabu and Rinjani: **[
 | Phase | What | State |
 |---|---|---|
 | 1 | Instrument design, night vision, offline storage, three mountain packs, trail simulator | Ready |
-| 2 | Pan and zoom map with tile packs, GPX upload, elevation scrubber, breadcrumbs and backtrack | Next |
-| 3 | Magnetic compass, DMS, UTM and Plus Codes, 3,150 Hz whistle, light beacon, SMS | Planned |
+| 2 | MapLibre map with slopes, detailed map for offline use, GPX files, elevation scrubber, breadcrumbs and backtrack | Ready |
+| 3 | Magnetic compass, DMS, UTM and Plus Codes, 3,150 Hz whistle, light beacon, SMS | Next |
 | 4 | Hazard zones and shelters, first aid, medical card | Planned |
 
 ## How it stays useful without a signal
@@ -34,9 +34,25 @@ flowchart LR
 ```
 
 - **"Offline ready" is a check, not a hope.** It appears after the browser has confirmed every page as stored, and after the map was read back and compared with its checksum.
-- **The map is drawn, not downloaded as pictures.** A pack is one grid of heights. The phone makes the shading and the contours from it, so three mountains take less than half a megabyte.
+- **The relief is drawn, not downloaded as pictures.** A pack is one grid of heights. The phone makes the shading and the contours from it, so three mountains take less than half a megabyte. MapLibre reads it through a protocol of its own (`relief://`) that ends in memory and not in the network.
+- **The detailed map is a separate download.** It adds paths, streams and names from OpenTopoMap, and is stored in IndexedDB (`topo://` looks there first).
 - **Simulated positions never mix with real ones.** The map marks them, and the SOS page refuses to show them.
 - **Heights come from the map.** Phones measure height badly, so the ground under the position is used wherever a pack covers it.
+
+## Going back over your own steps
+
+```mermaid
+flowchart LR
+  FIX[Position] --> Q{Within 60 m,<br/>and moved?} -- no --> SKIP[Nothing recorded]
+  Q -- yes --> LEAP{Faster than<br/>12 m/s?} -- yes --> WAIT[Believed only when<br/>the next one agrees]
+  LEAP -- no --> CR[(One crumb per 10 s or 25 m<br/>IndexedDB, at once)]
+  WAIT --> CR
+  CR --> LOOP[Loops taken out] --> REV[Steps in reverse] --> ARROW[Arrow, distance,<br/>warning at gaps]
+```
+
+- **Loops are taken out first.** Somebody who comes down from the summit and gets lost wants to go on down. The bare steps in reverse would lead up to the summit once more.
+- **Gaps stay visible.** A browser stops GPS when the screen goes dark. Where nothing was recorded the app says that the line is a guess. A switch keeps the screen on, at the cost of battery.
+- **Steps survive a closed app.** They start anew after 36 hours, or after an hour at a place more than 5 km away.
 
 ## The numbers
 
@@ -46,11 +62,15 @@ flowchart LR
 | Off the trail | Distance to the nearest stretch, measured on a flat plane around the position. Alarm above 40 m, or above the accuracy of the GPS if that is worse |
 | Time left | Tobler's hiking function, `6 · e^(−3.5·|slope + 0.05|)` km/h, stretch by stretch, without breaks |
 | Climb | Heights averaged over 100 m, because steps of the grid would otherwise count as climbs |
+| Slope colours | Measured over 100 m: under 20%, 20 to 40%, over 40%. The steepest are also dashed on the map and fuller in the profile, for night vision and for eyes that see colours differently |
+| Detailed map | Zoom 12 to 16, 400 m to each side of the trail, at most 200 pictures, two at a time |
 
 ## Sources, and how they were checked
 
 - **Trails:** OpenStreetMap ([ODbL](https://www.openstreetmap.org/copyright)), way 262444906 and relations 17254447 and 17259217, partly through [Waymarked Trails](https://hiking.waymarkedtrails.org). The GPS points that a trekking company publishes for the posts of Rinjani lie 1 to 14 m from this trail.
 - **Heights:** [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS, zoom 12. The summits come out within 2% of their official heights.
+- **Detailed map:** map data © OpenStreetMap contributors, SRTM; map style © [OpenTopoMap](https://opentopomap.org) ([CC-BY-SA](https://creativecommons.org/licenses/by-sa/3.0/)). Volunteers run that server and ask apps not to download in bulk, so the app takes a strip along one trail and never a region. The tile servers of OpenStreetMap itself forbid offline downloads and are not used.
+- **GPX files** are read on the phone and sent nowhere. Inside a pack their heights are replaced by those of the relief.
 - **Access and hazard distances:** the national parks and BPPTKG, through the news reports linked in the app, each with the day it was read. A phone without a signal can't know what changed since, so the app shows the age of every note.
 - The circles around Merapi are the distances that BPPTKG names. They are **not** the official hazard zones (KRB), which follow the valleys.
 
@@ -64,7 +84,7 @@ npm run dev
 npm run typecheck && npm run lint && npm test && npm run build
 ```
 
-No environment variables are needed. The service worker runs only in a production build: `npm run build && npm start`.
+No environment variables are needed. The build copies the worker of MapLibre to `public/maplibre`, so that it comes from this site and works offline. The service worker runs only in a production build: `npm run build && npm start`.
 
 **On a phone:** open the site, wait for "Offline ready", then install it. Android: "Install app" on the packs page. iPhone: Share, then Add to Home Screen. Try it in flight mode before you count on it.
 
