@@ -8,7 +8,7 @@ import { pointAt } from "@/lib/track";
 import type { Navigation } from "@/hooks/use-navigation";
 import { useSettings } from "@/stores/settings";
 
-export type Span = "trail" | "area";
+type Span = "trail" | "area";
 type Size = { width: number; height: number };
 type Lines = { thin: Path2D; bold: Path2D };
 
@@ -78,8 +78,9 @@ function scaleBar(metresPerPixel: number, width: number): { metres: number; pixe
   return { metres, pixels: metres / metresPerPixel };
 }
 
+/** A still drawing of the trail for phones without WebGL 2. */
 export function TerrainMap({ grid, navigation, span, className }: { grid: Grid | undefined; navigation: Navigation; span: Span; className?: string }) {
-  const { pack, fix, along, where } = navigation;
+  const { trail: pack, fix, along, where } = navigation;
   const vision = useSettings((state) => state.vision);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -95,7 +96,7 @@ export function TerrainMap({ grid, navigation, span, className }: { grid: Grid |
     return () => observer.disconnect();
   }, []);
 
-  const origin = pack.terrain;
+  const origin = pack.frame;
   const lat = pack.track.points[0]!.lat;
   const line = useMemo(() => pack.track.points.map((p) => toGrid(origin, p.lat, p.lon)), [pack, origin]);
   const view = useMemo(() => {
@@ -188,7 +189,7 @@ export function TerrainMap({ grid, navigation, span, className }: { grid: Grid |
         </div>
       ) : null}
       <p className="absolute right-3 bottom-2 text-[10.5px] text-faint">© OpenStreetMap · Terrain Tiles</p>
-      {grid ? null : <p className="absolute inset-x-3 bottom-12 text-center text-[13.5px] font-semibold text-muted">Trail only. Save this pack to see the relief.</p>}
+      {grid || !pack.packId ? null : <p className="absolute inset-x-3 bottom-12 text-center text-[13.5px] font-semibold text-muted">Trail only. Save this pack to see the relief.</p>}
     </div>
   );
 }

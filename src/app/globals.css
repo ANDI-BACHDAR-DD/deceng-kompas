@@ -15,6 +15,10 @@
   --orange-ink: #ff7a38;
   --cyan: #00f0ff;
   --emerald: #10b981;
+  /* How steep a trail is. Their order also shows without colour: dashes on the map, a fuller tone in the profile. */
+  --gentle: #00f0ff;
+  --moderate: #ffc233;
+  --steep: #ff5500;
   --on-accent: #000000;
   /* The light on the relief of the map: red, green, blue. */
   --relief: 118 142 176;
@@ -33,6 +37,9 @@
   --orange-ink: #ff2a2a;
   --cyan: #ff2a2a;
   --emerald: #ff2a2a;
+  --gentle: #b81e1e;
+  --moderate: #ff2a2a;
+  --steep: #ff2a2a;
   --relief: 190 20 20;
 }
 
@@ -50,6 +57,9 @@
   --color-orange-ink: var(--orange-ink);
   --color-cyan: var(--cyan);
   --color-emerald: var(--emerald);
+  --color-gentle: var(--gentle);
+  --color-moderate: var(--moderate);
+  --color-steep: var(--steep);
   --color-on-accent: var(--on-accent);
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
@@ -71,6 +81,22 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.05em;
 }
+
+/* The controls of the map library, in the clothes of the cockpit. */
+.maplibregl-map { font-family: var(--font-sans); }
+.maplibregl-map .maplibregl-canvas:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+.maplibregl-map .maplibregl-ctrl-bottom-left .maplibregl-ctrl { margin: 0 0 8px 12px; }
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-scale { border: solid var(--muted); border-width: 0 1px 1px; background: none; padding: 0 5px; color: var(--ink); font: 600 11px/1.5 var(--font-mono); text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 3px #000; }
+.maplibregl-map .maplibregl-ctrl-top-right .maplibregl-ctrl { margin: 112px 12px 0 0; }
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-group { overflow: hidden; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--panel); box-shadow: none; }
+.maplibregl-map .maplibregl-ctrl-group button { width: 42px; height: 42px; }
+.maplibregl-map .maplibregl-ctrl-group button + button { border-top: 1px solid var(--line); }
+.maplibregl-map .maplibregl-ctrl-group button .maplibregl-ctrl-icon { background-image: none !important; font: 700 22px/42px var(--font-sans); color: var(--ink); }
+.maplibregl-map .maplibregl-ctrl-group .maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon::before { content: "+"; }
+.maplibregl-map .maplibregl-ctrl-group .maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon::before { content: "\2212"; }
+.maplibregl-map .maplibregl-ctrl-group button:not(:disabled):hover { background: var(--raised); }
+/* Two fingers do this on a phone, and the space is needed for the map. */
+@media (max-width: 1023px) { .maplibregl-map .maplibregl-ctrl-top-right { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
