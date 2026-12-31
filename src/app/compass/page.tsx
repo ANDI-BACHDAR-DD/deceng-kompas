@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { Converter } from "@/components/field/converter";
 import { Course } from "@/components/field/course";
-import { NotYet, Page } from "@/components/shell/page";
+import { PositionCard } from "@/components/field/position-card";
+import { Page } from "@/components/shell/page";
 
-export const metadata: Metadata = { title: "Compass", description: "Direction of travel, and the bearing to the next checkpoint." };
+export const metadata: Metadata = { title: "Compass", description: "A compass for true north, the bearing to a target, and positions in DMS, UTM and Plus Code." };
 
 export default function Compass() {
   return (
     <Page title="Compass">
       <Course />
-      <NotYet>The dial follows the way you walk, from GPS, so it stands still when you do. The magnetic compass and coordinates for rescuers in DMS and UTM come in phase 3.</NotYet>
+      <PositionCard />
+      <Converter />
     </Page>
   );
 }

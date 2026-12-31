@@ -1,24 +1,42 @@
 "use client";
 
-import { Flag, Footprints, MoveUp, Sun, Undo2, X } from "lucide-react";
+import { Flag, Footprints, Sun, Undo2, X } from "lucide-react";
 import { motion } from "framer-motion";
+import { Swing } from "./course";
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { useCompassSensor, useHeading } from "@/hooks/use-heading";
 import { useGuidance } from "@/hooks/use-guidance";
 import { useCanStayAwake } from "@/hooks/use-wake-lock";
+import { advice, between } from "@/lib/compass";
 import { distance, wind } from "@/lib/geo";
 import { duration, lengthText } from "@/lib/format";
 import { cn, SPRING } from "@/lib/utils";
+import { useCompass } from "@/stores/compass";
 import { useField } from "@/stores/field";
 import { useSteps } from "@/stores/steps";
 
-/** What to do with the feet, as long as the phone knows which way they go. */
-function turnFor(bearing: number, course: number | null): string {
-  if (course === null) return "Walk a few steps, then compare";
-  const turn = ((((bearing - course) % 360) + 540) % 360) - 180;
-  if (Math.abs(turn) < 25) return "Straight on";
-  if (Math.abs(turn) > 135) return "Turn around";
-  return `${Math.abs(turn) < 60 ? "Bear" : "Turn"} ${turn > 0 ? "right" : "left"}`;
+/** The arrow. With a live compass it turns with the phone, so it points at the real path. Without one, north is up. */
+function Arrow({ bearing }: { bearing: number }) {
+  useCompassSensor();
+  const now = useHeading();
+  const live = now?.from === "sensor" ? now.value : 0;
+  return (
+    <svg viewBox="-50 -50 100 100" aria-hidden="true" className="size-[92px] shrink-0">
+      <circle r="49" fill="var(--on-accent)" />
+      <Swing to={-live}>
+        <text y="-35" textAnchor="middle" className="font-sans text-[11px] font-extrabold" fill="var(--ink)">N</text>
+        <Swing to={bearing}><path d="M0-31 20-7H7V31H-7V-7H-20Z" fill="var(--ink)" /></Swing>
+      </Swing>
+    </svg>
+  );
+}
+
+function Advice({ bearing }: { bearing: number }) {
+  const now = useHeading();
+  const ask = useCompass((state) => state.state === "ask");
+  if (ask) return <button type="button" className="mt-1.5 h-9 rounded-lg border-2 border-on-accent px-2.5 text-[13.5px] font-bold" onClick={() => void useCompass.getState().start()}>Turn the arrow with me</button>;
+  return <p className="mt-1.5 text-[16px] leading-tight font-extrabold">{now === null ? "Walk a few steps, then compare" : advice(between(now.value, bearing))}</p>;
 }
 
 /** The way back: one arrow, one number, and a warning where the steps are missing. */
@@ -26,7 +44,6 @@ export function BackGuide() {
   const guidance = useGuidance();
   const arrived = useSteps((state) => state.arrived);
   const stopBack = useSteps((state) => state.stopBack);
-  const course = useField((state) => state.fix?.heading ?? null);
   const box = useRef<HTMLElement>(null);
   const shown = guidance !== null;
   // The button is far down on a phone, and the arrow is above it.
@@ -47,13 +64,10 @@ export function BackGuide() {
   return (
     <section ref={box} aria-label="Way back" className="scroll-mt-20 scroll-mb-24 rounded-2xl bg-ink p-3.5 text-on-accent">
       <div className="flex items-center gap-3.5">
-        <div className="relative grid size-[88px] shrink-0 place-items-center rounded-full bg-on-accent text-ink">
-          <span aria-hidden="true" className="absolute top-0.5 text-[10px] font-extrabold">N</span>
-          <MoveUp aria-hidden="true" className="size-[58px]" strokeWidth={3.2} style={{ rotate: `${bearing}deg` }} />
-        </div>
+        <Arrow bearing={bearing} />
         <div className="min-w-0 flex-1">
           <p className="readout text-[33px] leading-none font-extrabold min-[400px]:text-[38px]">{String(Math.round(bearing) % 360).padStart(3, "0")}° {wind(bearing)}</p>
-          <p className="mt-1.5 text-[16px] leading-tight font-extrabold">{turnFor(bearing, course)}</p>
+          <Advice bearing={bearing} />
           <p className="mt-1 text-[13.5px] leading-tight font-semibold">{lengthText(left)} left, {duration(seconds).replaceAll(" ", "\u00a0")}</p>
         </div>
         <button type="button" aria-label="Stop going back" onClick={stopBack} className="grid size-11 shrink-0 place-items-center self-start rounded-xl"><X className="size-6" strokeWidth={2.6} aria-hidden="true" /></button>
